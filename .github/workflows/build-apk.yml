@@ -13,8 +13,7 @@ on:
         default: 'Kizzo Web App'
       build_mode:
         description: 'Build mode (debug or release)'
-        required: true
-        default: 'release'
+        required: tru
 
 jobs:
   build:
