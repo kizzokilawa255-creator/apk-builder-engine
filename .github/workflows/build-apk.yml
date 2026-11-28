@@ -15,6 +15,10 @@ on:
         description: 'Build mode (debug or release)'
         required: true
         default: 'release'
+      logo_url:
+        description: 'Direct image URL for App Icon (optional)'
+        required: false
+        default: ''
 
 jobs:
   build:
@@ -84,17 +88,38 @@ jobs:
                 padding: 0;
                 width: 100%;
                 height: 100%;
-                background: #0b0d12;
-                color: #ffffff;
+                background: #0b1020;
+                color: #f8fafc;
                 font-family: sans-serif;
                 display: flex;
+                flex-direction: column;
                 align-items: center;
                 justify-content: center;
+                text-align: center;
+                padding: 20px;
+                box-sizing: border-box;
+              }
+              .box {
+                max-width: 360px;
+              }
+              a {
+                display: inline-block;
+                margin-top: 14px;
+                padding: 10px 16px;
+                background: #f59e0b;
+                color: #0b1020;
+                text-decoration: none;
+                border-radius: 8px;
+                font-weight: bold;
               }
             </style>
           </head>
           <body>
-            <p>Inapakia ${{ inputs.app_name }}...</p>
+            <div class="box">
+              <h2>${{ inputs.app_name }}</h2>
+              <p>Inafungua mfumo wa app...</p>
+              <a href="${{ inputs.url }}">Fungua Tovuti</a>
+            </div>
           </body>
           </html>
           EOF
@@ -120,7 +145,35 @@ jobs:
           EOF
 
           npx cap add android
-          npx cap copy android
+          npx cap sync android
+
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          if [ -f "$MANIFEST" ]; then
+            sed -i 's/<application /<application android:usesCleartextTraffic="true" /' "$MANIFEST"
+          fi
+
+          RES_DIR="android/app/src/main/res"
+          ICON_READY=""
+
+          if [ -n "${{ inputs.logo_url }}" ]; then
+            curl -fsSL "${{ inputs.logo_url }}" -o /tmp/custom-logo.png || true
+            if [ -s /tmp/custom-logo.png ]; then
+              ICON_READY="/tmp/custom-logo.png"
+            fi
+          fi
+
+          if [ -z "$ICON_READY" ] && [ -f "$GITHUB_WORKSPACE/assets/kizzo-logo.png" ]; then
+            ICON_READY="$GITHUB_WORKSPACE/assets/kizzo-logo.png"
+          fi
+
+          if [ -n "$ICON_READY" ]; then
+            rm -f "$RES_DIR/mipmap-anydpi-v26/ic_launcher.xml" "$RES_DIR/mipmap-anydpi-v26/ic_launcher_round.xml"
+            for d in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
+              mkdir -p "$RES_DIR/$d"
+              cp "$ICON_READY" "$RES_DIR/$d/ic_launcher.png"
+              cp "$ICON_READY" "$RES_DIR/$d/ic_launcher_round.png"
+            done
+          fi
 
       - name: Generate Release Keystore
         if: inputs.build_mode == 'release'
