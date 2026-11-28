@@ -73,17 +73,28 @@ jobs:
           mkdir -p android-wrapper/www
           cat <<EOF > android-wrapper/www/index.html
           <!DOCTYPE html>
-          <html>
+          <html lang="sw">
           <head>
             <meta charset="utf-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
             <title>${{ inputs.app_name }}</title>
-            <script>
-              window.location.replace("${{ inputs.url }}");
-            </script>
+            <style>
+              html, body {
+                margin: 0;
+                padding: 0;
+                width: 100%;
+                height: 100%;
+                background: #0b0d12;
+                color: #ffffff;
+                font-family: sans-serif;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+              }
+            </style>
           </head>
           <body>
-            <p>Loading ${{ inputs.url }}...</p>
+            <p>Inapakia ${{ inputs.app_name }}...</p>
           </body>
           </html>
           EOF
@@ -92,7 +103,24 @@ jobs:
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
           npx cap init "${{ inputs.app_name }}" "com.kizzo.webapp" --web-dir www
+
+          cat <<EOF > capacitor.config.json
+          {
+            "appId": "com.kizzo.webapp",
+            "appName": "${{ inputs.app_name }}",
+            "webDir": "www",
+            "server": {
+              "url": "${{ inputs.url }}",
+              "cleartext": true
+            },
+            "android": {
+              "allowMixedContent": true
+            }
+          }
+          EOF
+
           npx cap add android
+          npx cap copy android
 
       - name: Generate Release Keystore
         if: inputs.build_mode == 'release'
