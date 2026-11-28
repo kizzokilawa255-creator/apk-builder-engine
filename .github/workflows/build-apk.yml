@@ -14,6 +14,7 @@ on:
       build_mode:
         description: 'Build mode (debug or release)'
         required: true
+        default: 'release'
 
 jobs:
   build:
@@ -35,7 +36,7 @@ jobs:
           java-version: '17'
 
       - name: Set up Android SDK
-                shell: bash
+        shell: bash
         run: |
           SDK_ROOT="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
           mkdir -p "$SDK_ROOT"
@@ -47,7 +48,6 @@ jobs:
             yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platform-tools" "platforms;android-34" "build-tools;34.0.0" >/dev/null 2>&1 || true
             yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses >/dev/null 2>&1 || true
           fi
-
 
       - name: Create Capacitor Web App project
         run: |
@@ -103,5 +103,9 @@ jobs:
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
+        with:
+          name: kizzo-web-apk
+          path: android-wrapper/android/app/build/outputs/apk/**/*.apk
+
     
           
