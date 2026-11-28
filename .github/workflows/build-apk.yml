@@ -98,7 +98,7 @@ jobs:
         if: inputs.build_mode == 'release'
         run: |
           keytool -genkeypair -v \
-            -keystore android-wrapper/android/app/kizzo-release.keystore \
+            -keystore "$GITHUB_WORKSPACE/android-wrapper/android/app/kizzo-release.keystore" \
             -alias kizzo-web-to-app \
             -keyalg RSA \
             -keysize 2048 \
@@ -125,7 +125,7 @@ jobs:
 
           if [ "${{ inputs.build_mode }}" = "release" ]; then
             ./gradlew assembleRelease \
-              -Pandroid.injected.signing.store.file=kizzo-release.keystore \
+              -Pandroid.injected.signing.store.file="$GITHUB_WORKSPACE/android-wrapper/android/app/kizzo-release.keystore" \
               -Pandroid.injected.signing.store.password=Mugabe2024 \
               -Pandroid.injected.signing.key.alias=kizzo-web-to-app \
               -Pandroid.injected.signing.key.password=Mugabe2024
